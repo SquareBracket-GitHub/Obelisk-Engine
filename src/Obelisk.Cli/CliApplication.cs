@@ -14,17 +14,17 @@ public static class CliExitCodes
 
 public static class CliApplication
 {
-    public const string Version = "0.3.0";
+    public const string Version = "0.4.0";
     // Current schema-1 project version; the reader also accepts existing 0.2.0 projects.
-    public const string EngineVersion = "0.3.0";
+    public const string EngineVersion = "0.4.0";
     private const string Help = """
-        Obelisk CLI 0.3.0
+        Obelisk CLI 0.4.0
         Usage: obelisk <command>
 
           new <name>    Create a .NET 10 game in a new child directory.
           run [-- args] Restore, build and run the current project.
           dev [-- args] Rebuild/restart after debounced file changes.
-          build [--runtime <rid>] Publish self-contained win-x64, osx-arm64 or osx-x64.
+          build [--runtime <rid>] Publish self-contained win-x64, osx-arm64, osx-x64 or linux-x64.
           debug [--session name] <command> Control an opted-in local game; debug help lists commands.
           run/dev --debug-control [--session name] [-- args] Enable local debug control.
           add <path>    Install a local Plugin package directory (game must be stopped).
@@ -96,7 +96,7 @@ public static class CliApplication
             if (args is ["build"]) return await (build ?? new BuildCommand()).RunAsync(context, cancellation).ConfigureAwait(false);
             if (args is ["build", "--runtime", var runtime])
             {
-                if (!BuildCommand.IsSupportedRuntime(runtime)) return Usage(context, "Supported runtimes: win-x64, osx-arm64, osx-x64.");
+                if (!BuildCommand.IsSupportedRuntime(runtime)) return Usage(context, "Supported runtimes: win-x64, osx-arm64, osx-x64, linux-x64.");
                 return await (build ?? new BuildCommand()).RunAsync(context, cancellation, runtime).ConfigureAwait(false);
             }
             if (args is ["list"]) return new PluginCommands().Run(context, "list");

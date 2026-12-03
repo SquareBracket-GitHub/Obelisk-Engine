@@ -1,5 +1,21 @@
 # Obelisk Engine
 
+## v0.4.0 release candidate
+
+Engine, Vanilla and CLI are version 0.4.0. Vanilla bundles Images 0.1.3,
+Text 0.2.1 and Effects 0.1.2. These plugin packages target engine
+`[0.4.0, 0.5.0)`. Upgrade the engine and official plugins together.
+
+## Linux support in this source tree
+
+Linux x64 native SDL, Shadercross and SkiaSharp assets are included, and
+`obelisk build --runtime linux-x64` selects a self-contained Linux output at
+`artifacts/build/linux-x64`. Ubuntu 26.04 support remains experimental: a working
+SDL_GPU-compatible graphics driver and native window system are required, and
+the local Ubuntu 26.04 x64 checks cover sample rendering, plugin rendering, and
+self-contained publishing.
+These changes are in source and are not necessarily present in published packages.
+
 ## v0.3.0: macOS and terminal debugging
 
 Version 0.3.0 adds macOS native assets, explicit `win-x64`, `osx-arm64` and
@@ -344,6 +360,8 @@ ships with all eight library packages; the CLI's supported interface is its comm
 - [Microsoft Visual C++ v14 Redistributable (x64)](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist):
   Shadercross dependencies import the VC++ runtime, including in self-contained games
 - Windows' Malgun Gothic (`malgun.ttf`) for Pong and CanvasShowcase
+- On Ubuntu, Pong and CanvasShowcase use Noto Sans CJK at
+  `/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc` (Ubuntu package `fonts-noto-cjk`).
 
 ## Install the CLI and create a game
 

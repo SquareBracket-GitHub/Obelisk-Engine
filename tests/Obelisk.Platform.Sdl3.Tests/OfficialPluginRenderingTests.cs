@@ -15,10 +15,10 @@ public sealed partial class Sdl3ApplicationPlatformTests
     [InlineData(TextAlignment.Right)]
     public void NativeTextAlignmentMovesRenderedPixelsWithinOutputWidth(TextAlignment alignment)
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows() && !RunLinuxPluginRendering) return;
         using var scope = new NativePlatformScope(); using var device = TestDevice();
         using var renderer = new CanvasRenderer(device.Handle, SDL.GPUTextureFormat.R8G8B8A8Unorm);
-        using var face = FontFace.LoadFile(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "malgun.ttf"));
+        using var face = FontFace.LoadFile(PluginTestFontPath);
         using var font = new DynamicFont(renderer, face);
         var frame = new RenderContext(default);
         frame.Canvas.FillRectangle(new(0, 0, 256, 256), new(0, 0, 0));
@@ -41,13 +41,20 @@ public sealed partial class Sdl3ApplicationPlatformTests
         }
     }
 
+    private static bool RunLinuxPluginRendering => OperatingSystem.IsLinux() &&
+        Environment.GetEnvironmentVariable("OBELISK_TEST_LINUX_GPU") == "1";
+
+    private static string PluginTestFontPath => OperatingSystem.IsLinux()
+        ? "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "malgun.ttf");
+
     [Fact]
     public void NativeDynamicTextAddsKoreanAndRerasterizesZoomedGlyphs()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows() && !RunLinuxPluginRendering) return;
         using var scope = new NativePlatformScope(); using var device = TestDevice();
         using var renderer = new CanvasRenderer(device.Handle, SDL.GPUTextureFormat.R8G8B8A8Unorm);
-        using var face = FontFace.LoadFile(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "malgun.ttf"));
+        using var face = FontFace.LoadFile(PluginTestFontPath);
         using var font = new DynamicFont(renderer, face);
         var frame = new RenderContext(default); frame.Canvas.FillRectangle(new(0, 0, 256, 256), new(0, 0, 0));
         font.Draw(frame, "가A", new(4, 4), 32);
@@ -68,7 +75,7 @@ public sealed partial class Sdl3ApplicationPlatformTests
     [InlineData(128)]
     public void NativeMsdfMedianShaderKeepsEdgesNarrowAcrossMagnification(int size)
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows() && !RunLinuxPluginRendering) return;
         using var scope = new NativePlatformScope(); using var device = TestDevice();
         using var renderer = new CanvasRenderer(device.Handle, SDL.GPUTextureFormat.R8G8B8A8Unorm);
         const int width = 32; var bytes = new byte[width * width * 4];
@@ -99,7 +106,7 @@ public sealed partial class Sdl3ApplicationPlatformTests
     [InlineData(4)]
     public void NativeGaussianBlurSpreadsImpulseWithoutDarkeningTransparentColor(int samples)
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows() && !RunLinuxPluginRendering) return;
         using var scope = new NativePlatformScope(); using var device = TestDevice();
         using var renderer = new CanvasRenderer(device.Handle, SDL.GPUTextureFormat.R8G8B8A8Unorm, samples);
         var bytes = new byte[16 * 16 * 4]; var center = (8 * 16 + 8) * 4;
@@ -118,7 +125,7 @@ public sealed partial class Sdl3ApplicationPlatformTests
     [Fact]
     public void NativeBlurDownsamplingAndTransparentConstantEdgesRemainCorrect()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows() && !RunLinuxPluginRendering) return;
         using var scope = new NativePlatformScope(); using var device = TestDevice();
         using var renderer = new CanvasRenderer(device.Handle, SDL.GPUTextureFormat.R8G8B8A8Unorm);
         var bytes = new byte[16 * 16 * 4];

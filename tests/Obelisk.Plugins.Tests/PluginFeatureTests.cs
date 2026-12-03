@@ -21,7 +21,7 @@ public sealed class PluginFeatureTests
     [InlineData(TextAlignment.Right, 10)]
     public void DynamicAlignmentUsesEachLineAdvanceAtActualScaleAndDpi(TextAlignment alignment, float width)
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!CanTestRasterFonts) return;
         var device = new Device(); using var face = FontFace.LoadFile(FontPath);
         using var font = new DynamicFont(device, face);
         const string text = "한A\t \r\n\n나\n";
@@ -105,7 +105,7 @@ public sealed class PluginFeatureTests
         Assert.Throws<ArgumentOutOfRangeException>(() => msdf.Draw(context, "A", Vector2.Zero, TextAlignment.Center, layoutWidth: width));
         Assert.Throws<ArgumentOutOfRangeException>(() => msdf.Draw(context, "A", Vector2.Zero, (TextAlignment)99));
         Assert.Empty(context.Canvas.Commands);
-        if (!OperatingSystem.IsWindows()) return;
+        if (!CanTestRasterFonts) return;
         using var face = FontFace.LoadFile(FontPath); using var dynamicFont = new DynamicFont(device, face);
         var created = device.Created;
         Assert.Throws<ArgumentOutOfRangeException>(() => dynamicFont.Draw(context, "A", Vector2.Zero, TextAlignment.Right, layoutWidth: width));
@@ -113,12 +113,14 @@ public sealed class PluginFeatureTests
         Assert.Equal(created, device.Created); Assert.Empty(context.Canvas.Commands);
     }
 
-    private static string FontPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "malgun.ttf");
+    private const string UbuntuFontPath = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc";
+    private static bool CanTestRasterFonts => OperatingSystem.IsWindows() || (OperatingSystem.IsLinux() && File.Exists(UbuntuFontPath));
+    private static string FontPath => OperatingSystem.IsLinux() ? UbuntuFontPath : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "malgun.ttf");
     private static RenderContext Frame(ulong number) => new(new GameTime(TimeSpan.Zero, TimeSpan.Zero, number));
     [Fact]
     public void DynamicGlyphsReuseUploadsAndCreateActualSizeAndDpiVariants()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!CanTestRasterFonts) return;
         var device = new Device(); using var face = FontFace.LoadFile(FontPath);
         using var font = new DynamicFont(device, face);
         var measured = font.Measure("안녕 A");
@@ -138,7 +140,7 @@ public sealed class PluginFeatureTests
     [Fact]
     public void DynamicCacheRejectsLiveFrameEvictionButReusesOldPagesOnNewFrames()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!CanTestRasterFonts) return;
         var device = new Device(); using var face = FontFace.LoadFile(FontPath);
         using var font = new DynamicFont(device, face, options: new TextCacheOptions { PageSize = 64, MaximumPages = 1, MaximumGlyphs = 1 });
         var frame = Frame(0); font.Draw(frame, "가", Vector2.Zero, 24);
@@ -154,7 +156,7 @@ public sealed class PluginFeatureTests
     [Fact]
     public void TextFailureAndHelpersPreserveCallerStateAndRespectFaces()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!CanTestRasterFonts) return;
         var device = new Device(); using var face = FontFace.LoadFile(FontPath);
         using var font = new DynamicFont(device, face);
         using var material = device.CreateMaterial("unused");
@@ -176,7 +178,7 @@ public sealed class PluginFeatureTests
     [InlineData(2049)]
     public void TextBudgetsRejectUnboundedAllocations(int page)
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!CanTestRasterFonts) return;
         using var face = FontFace.LoadFile(FontPath);
         Assert.Throws<ArgumentOutOfRangeException>(() => new DynamicFont(new Device(), face, options: new TextCacheOptions { PageSize = page }));
     }

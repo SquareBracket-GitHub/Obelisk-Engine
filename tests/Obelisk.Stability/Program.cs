@@ -48,8 +48,8 @@ internal static class Program
                     {
                         Name = "images",
                         Version = "0.1.0",
-                        EngineMinimum = "0.2.0",
-                        EngineMaximumExclusive = "0.4.0",
+                        EngineMinimum = "0.4.0",
+                        EngineMaximumExclusive = "0.5.0",
                         Assembly = "Obelisk.Plugins.Images.dll",
                         EntryPoint = typeof(ImagePlugin).FullName!
                     },
@@ -116,9 +116,9 @@ internal static class Program
             plugins.Add(new PluginManifest
             {
                 Name = "images",
-                Version = "0.1.1",
-                EngineMinimum = "0.2.0",
-                EngineMaximumExclusive = "0.4.0",
+                Version = "0.1.3",
+                EngineMinimum = "0.4.0",
+                EngineMaximumExclusive = "0.5.0",
                 Assembly = "Obelisk.Plugins.Images.dll",
                 EntryPoint = typeof(ImagePlugin).FullName!
             }, new ImagePlugin(), AppContext.BaseDirectory);

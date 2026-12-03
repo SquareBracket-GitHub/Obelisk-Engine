@@ -6,7 +6,7 @@ public sealed class BuildCommand(IProcessRunner? runner = null)
     private const string Marker = ".obelisk-build.txt";
     private readonly IProcessRunner _runner = runner ?? new ProcessRunner();
 
-    public static bool IsSupportedRuntime(string runtime) => runtime is "win-x64" or "osx-arm64" or "osx-x64";
+    public static bool IsSupportedRuntime(string runtime) => runtime is "win-x64" or "osx-arm64" or "osx-x64" or "linux-x64";
 
     public Task<int> RunAsync(CliContext context, CancellationToken cancellation)
         => RunAsync(context, cancellation, "win-x64");
@@ -38,9 +38,12 @@ public sealed class BuildCommand(IProcessRunner? runner = null)
             if (exit != 0) return exit;
             cancellation.ThrowIfCancellationRequested();
             ProjectFiles.ValidateTree(staging);
-            var nativeFiles = runtime == "win-x64"
-                ? new[] { "coreclr.dll", "hostfxr.dll", "hostpolicy.dll", "System.Private.CoreLib.dll" }
-                : new[] { "libcoreclr.dylib", "libhostfxr.dylib", "libhostpolicy.dylib", "System.Private.CoreLib.dll" };
+            var nativeFiles = runtime switch
+            {
+                "win-x64" => new[] { "coreclr.dll", "hostfxr.dll", "hostpolicy.dll", "System.Private.CoreLib.dll" },
+                "linux-x64" => new[] { "libcoreclr.so", "libhostfxr.so", "libhostpolicy.so", "System.Private.CoreLib.dll" },
+                _ => new[] { "libcoreclr.dylib", "libhostfxr.dylib", "libhostpolicy.dylib", "System.Private.CoreLib.dll" }
+            };
             foreach (var file in nativeFiles)
                 if (!File.Exists(Path.Combine(staging, file))) throw new InvalidDataException($"Publish output lacks '{file}'; expected a {runtime} self-contained application.");
             var apphosts = Directory.EnumerateFiles(staging, "*.runtimeconfig.json")
@@ -85,7 +88,7 @@ public sealed class BuildCommand(IProcessRunner? runner = null)
         var marker = Path.Combine(output, Marker);
         var contents = File.Exists(marker) && new FileInfo(marker).Length <= 2048 ? File.ReadAllText(marker) : null;
         // Only known marker formats for this same project can be replaced.
-        if (!new[] { CliApplication.Version, "0.3.0-alpha261112", "0.2.0", "0.1.1", "0.1.0" }.Any(version => contents == $"Obelisk.Cli {version}\n{project}\n"))
+        if (!new[] { CliApplication.Version, "0.3.0", "0.3.0-alpha261112", "0.2.0", "0.1.1", "0.1.0" }.Any(version => contents == $"Obelisk.Cli {version}\n{project}\n"))
             throw new IOException($"Output '{output}' is not owned by this CLI/project. Move the existing directory before building; its files were preserved.");
     }
 }

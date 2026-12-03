@@ -1,12 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>0.1.1</Version>
+    <Version>0.1.2</Version>
     <AssemblyVersion>0.1.0.0</AssemblyVersion>
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <Description>Official Obelisk separable Gaussian blur effects plugin.</Description>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Obelisk.Plugin/Obelisk.Plugin.csproj" />
-    <None Update="obelisk.plugin.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Pack="true" PackagePath="/" />
+    <None Update="obelisk.plugin.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" Pack="true" PackagePath="/" />
   </ItemGroup>
+  <Target Name="PublishPluginManifest" AfterTargets="ComputeFilesToPublish">
+    <ItemGroup><ResolvedFileToPublish Include="$(MSBuildProjectDirectory)/obelisk.plugin.json" RelativePath="obelisk.plugin.json" CopyToPublishDirectory="PreserveNewest" /></ItemGroup>
+  </Target>
 </Project>
