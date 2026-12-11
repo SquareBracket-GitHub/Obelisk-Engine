@@ -28,7 +28,7 @@ public sealed class CliTests
         var xml = XDocument.Load(Path.Combine(project, $"{name}.csproj"));
         var reference = Assert.Single(xml.Descendants("PackageReference"));
         Assert.Equal("Obelisk.Vanilla", (string?)reference.Attribute("Include"));
-        Assert.Equal("[1.0.0-alpha.1]", (string?)reference.Attribute("Version"));
+        Assert.Equal("[1.0.0-alpha.2]", (string?)reference.Attribute("Version"));
         Assert.Equal("net10.0", Assert.Single(xml.Descendants("TargetFramework")).Value);
         using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(project, "obelisk.json")));
         Assert.Equal(name, manifest.RootElement.GetProperty("name").GetString());
@@ -215,12 +215,12 @@ public sealed class CliTests
         using var files = new Workspace();
         var (context, output, error) = files.Context();
         Assert.Equal(0, CliApplication.Run(["info"], context));
-        Assert.Contains("Obelisk CLI: 1.0.0-alpha.1", output.ToString());
-        Assert.Contains("Obelisk.Vanilla [1.0.0-alpha.1]", output.ToString());
+        Assert.Contains("Obelisk CLI: 1.0.0-alpha.2", output.ToString());
+        Assert.Contains("Obelisk.Vanilla [1.0.0-alpha.2]", output.ToString());
         Assert.Contains("Runtime:", output.ToString());
         output.GetStringBuilder().Clear();
         Assert.Equal(0, CliApplication.Run(["--version"], context));
-        Assert.Equal($"1.0.0-alpha.1{Environment.NewLine}", output.ToString());
+        Assert.Equal($"1.0.0-alpha.2{Environment.NewLine}", output.ToString());
         Assert.Equal("", error.ToString());
     }
 

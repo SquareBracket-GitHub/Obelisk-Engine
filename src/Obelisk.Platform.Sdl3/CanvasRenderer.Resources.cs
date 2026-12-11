@@ -124,7 +124,10 @@ internal sealed partial class CanvasRenderer
 
     private void Upload(nint texture, int x, int y, RgbaImage image)
     {
-        var rowBytes = checked((image.Width * 4 + 255) / 256 * 256);
+        // D3D12 benefits from aligned copy rows. Keep other backends tightly packed
+        // so that the native row pitch is identical to the source image pitch.
+        var pixelBytes = checked(image.Width * 4);
+        var rowBytes = OperatingSystem.IsWindows() ? checked((pixelBytes + 255) / 256 * 256) : pixelBytes;
         var transferInfo = new SDL.GPUTransferBufferCreateInfo
         { Usage = SDL.GPUTransferBufferUsage.Upload, Size = checked((uint)(rowBytes * image.Height)) };
         using var transfer = Own(SDL.CreateGPUTransferBuffer(Device, in transferInfo), h => SDL.ReleaseGPUTransferBuffer(Device, h));
@@ -133,7 +136,11 @@ internal sealed partial class CanvasRenderer
         try
         {
             var bytes = image.Pixels.ToArray();
-            for (var row = 0; row < image.Height; row++) Marshal.Copy(bytes, row * image.Width * 4, mapped + row * rowBytes, image.Width * 4);
+            if (rowBytes == pixelBytes)
+                Marshal.Copy(bytes, 0, mapped, bytes.Length);
+            else
+                for (var row = 0; row < image.Height; row++)
+                    Marshal.Copy(bytes, row * pixelBytes, mapped + row * rowBytes, pixelBytes);
         }
         finally { SDL.UnmapGPUTransferBuffer(Device, transfer.Handle); }
         var commands = SDL.AcquireGPUCommandBuffer(Device);

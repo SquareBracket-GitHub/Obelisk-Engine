@@ -72,6 +72,30 @@ public sealed partial class Sdl3ApplicationPlatformTests
     }
 
     [Fact]
+    public void NativeNarrowTextureRowsSurviveUploadAndPartialUpdate()
+    {
+        if (!OperatingSystem.IsWindows() && !OperatingSystem.IsMacOS() && !RunLinuxPluginRendering) return;
+        using var platform = new NativePlatformScope();
+        using var device = TestDevice();
+        using var renderer = new CanvasRenderer(device.Handle, SDL.GPUTextureFormat.R8G8B8A8Unorm);
+        using var texture = LoadTestTexture(renderer);
+        var canvas = new Canvas2D();
+        canvas.DrawSprite(texture, new(0, 0, 64, 64));
+        var pixels = RenderPixels(renderer, canvas, 64);
+        Pixel(pixels, 64, 8, 8, 255, 0, 0);
+        Pixel(pixels, 64, 48, 8, 0, 255, 0);
+        Pixel(pixels, 64, 8, 48, 0, 0, 255);
+        Pixel(pixels, 64, 48, 48, 255, 255, 255);
+
+        renderer.UpdateTexture(texture, 1, 0, new RgbaImage(1, 2, [255, 255, 0, 255, 0, 255, 255, 255]));
+        pixels = RenderPixels(renderer, canvas, 64);
+        Pixel(pixels, 64, 8, 8, 255, 0, 0);
+        Pixel(pixels, 64, 48, 8, 255, 255, 0);
+        Pixel(pixels, 64, 8, 48, 0, 0, 255);
+        Pixel(pixels, 64, 48, 48, 0, 255, 255);
+    }
+
+    [Fact]
     public void NativeCanvas_PixelsVerifySpritesShapesTransformTintAndBlendingAfterResize()
     {
         if (!OperatingSystem.IsWindows()) return;
