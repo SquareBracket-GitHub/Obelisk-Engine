@@ -8,11 +8,14 @@ namespace Obelisk.Abstractions;
 /// <param name="assets">Borrowed typed cache, or null when unsupported.</param>
 public sealed class InitializeContext(ITextureDevice? textures = null, IAudioDevice? audio = null, IAssetSource? assets = null)
 {
+    /// <summary>Gets the optional operating-system text input service on the game thread.</summary>
+    public ITextInput? TextInput { get; init; }
+
     /// <summary>Creates a context sharing devices and borrowing the supplied nonnull asset source.</summary>
     public InitializeContext WithAssets(IAssetSource source)
     {
         ArgumentNullException.ThrowIfNull(source);
-        return new InitializeContext(textures, audio, source);
+        return new InitializeContext(textures, audio, source) { TextInput = TextInput };
     }
     /// <summary>Gets borrowed cached assets; the host owns their disposable results.</summary>
     public IAssetSource Assets => assets ?? throw new NotSupportedException("This context does not provide an asset source.");

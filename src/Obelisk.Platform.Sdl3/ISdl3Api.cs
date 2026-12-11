@@ -9,6 +9,7 @@ internal interface ISdl3Api
     bool InitializeVideo();
 
     nint CreateWindow(string title, int width, int height, bool resizable);
+    uint GetWindowId(nint window) => 0;
     OutputSize GetOutputSize(nint window) => default;
 
     bool InitializeShaderCompiler();
@@ -34,6 +35,10 @@ internal interface ISdl3Api
 
     bool TryPollEvent(out Sdl3PlatformEvent platformEvent);
 
+    bool StartTextInput(nint window) => throw new NotSupportedException();
+    bool StopTextInput(nint window) => throw new NotSupportedException();
+    bool SetTextInputArea(nint window, int x, int y, int width, int height, int cursor) => throw new NotSupportedException();
+
     void DestroyWindow(nint window);
 
     void ReleaseGpuPipeline(nint device, nint pipeline);
@@ -58,11 +63,18 @@ internal readonly record struct Sdl3PlatformEvent(
     int Width = 0,
     int Height = 0,
     float WheelX = 0,
-    float WheelY = 0);
+    float WheelY = 0,
+    string? Text = null,
+    int CompositionStart = -1,
+    int CompositionLength = -1,
+    uint WindowId = 0);
 
 internal enum Sdl3EventType
 {
     Other,
+    TextEditing,
+    TextInput,
+    FocusLost,
     QuitRequested,
     KeyDown,
     KeyUp,

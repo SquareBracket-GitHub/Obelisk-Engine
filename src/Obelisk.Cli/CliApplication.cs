@@ -14,11 +14,11 @@ public static class CliExitCodes
 
 public static class CliApplication
 {
-    public const string Version = "0.4.0";
+    public const string Version = "1.0.0-alpha";
     // Current schema-1 project version; the reader also accepts existing 0.2.0 projects.
-    public const string EngineVersion = "0.4.0";
+    public const string EngineVersion = "1.0.0";
     private const string Help = """
-        Obelisk CLI 0.4.0
+        Obelisk CLI 1.0.0-alpha
         Usage: obelisk <command>
 
           new <name>    Create a .NET 10 game in a new child directory.

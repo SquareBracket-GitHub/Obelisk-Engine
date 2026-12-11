@@ -23,7 +23,7 @@ public sealed class DevelopmentTests
 
     [Theory]
     [InlineData("schemaVersion", "2", "schemaVersion")]
-    [InlineData("engineVersion", "0.5.0", "incompatible")]
+    [InlineData("engineVersion", "1.1.0", "incompatible")]
     [InlineData("name", "../bad", "name")]
     [InlineData("project", "../Game.csproj", "confined")]
     [InlineData("project", "Game.txt", ".csproj")]

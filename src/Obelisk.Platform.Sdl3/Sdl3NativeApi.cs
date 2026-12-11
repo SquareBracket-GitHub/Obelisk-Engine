@@ -16,6 +16,17 @@ internal sealed partial class Sdl3NativeApi : ISdl3Api
     {
     }
 
+    public uint GetWindowId(nint window) => SDL.GetWindowID(window);
+
+    public bool StartTextInput(nint window) => SDL.StartTextInput(window);
+    public bool StopTextInput(nint window) => SDL.StopTextInput(window);
+
+    public bool SetTextInputArea(nint window, int x, int y, int width, int height, int cursor)
+    {
+        var area = new SDL.Rect { X = x, Y = y, W = width, H = height };
+        return SDL.SetTextInputArea(window, in area, cursor);
+    }
+
     public bool InitializeVideo()
     {
         return SDL.Init(SDL.InitFlags.Video);
@@ -125,6 +136,14 @@ internal sealed partial class Sdl3NativeApi : ISdl3Api
             ? GetOutputSize(SDL.GetWindowFromID(nativeEvent.Window.WindowID)) : default;
         platformEvent = eventType switch
         {
+            SDL.EventType.TextEditing => new(Sdl3EventType.TextEditing,
+                Text: System.Runtime.InteropServices.Marshal.PtrToStringUTF8(nativeEvent.Edit.Text),
+                CompositionStart: nativeEvent.Edit.Start, CompositionLength: nativeEvent.Edit.Length,
+                WindowId: nativeEvent.Edit.WindowID),
+            SDL.EventType.TextInput => new(Sdl3EventType.TextInput,
+                Text: System.Runtime.InteropServices.Marshal.PtrToStringUTF8(nativeEvent.Text.Text),
+                WindowId: nativeEvent.Text.WindowID),
+            SDL.EventType.WindowFocusLost => new(Sdl3EventType.FocusLost, WindowId: nativeEvent.Window.WindowID),
             SDL.EventType.Quit => new(Sdl3EventType.QuitRequested),
             SDL.EventType.WindowMinimized => new(Sdl3EventType.WindowMinimized),
             SDL.EventType.WindowRestored or SDL.EventType.WindowMaximized => new(Sdl3EventType.WindowRestored),
@@ -235,7 +254,7 @@ internal sealed partial class Sdl3NativeApi : ISdl3Api
         }
     }
 
-    private static Key? MapKey(SDL.Keycode keycode)
+    internal static Key? MapKey(SDL.Keycode keycode)
     {
         if (keycode is >= SDL.Keycode.A and <= SDL.Keycode.Z)
         {
@@ -269,6 +288,59 @@ internal sealed partial class Sdl3NativeApi : ISdl3Api
             SDL.Keycode.RCtrl => Key.RightControl,
             SDL.Keycode.LAlt => Key.LeftAlt,
             SDL.Keycode.RAlt => Key.RightAlt,
+            SDL.Keycode.F1 => Key.F1,
+            SDL.Keycode.F2 => Key.F2,
+            SDL.Keycode.F3 => Key.F3,
+            SDL.Keycode.F4 => Key.F4,
+            SDL.Keycode.F5 => Key.F5,
+            SDL.Keycode.F6 => Key.F6,
+            SDL.Keycode.F7 => Key.F7,
+            SDL.Keycode.F8 => Key.F8,
+            SDL.Keycode.F9 => Key.F9,
+            SDL.Keycode.F10 => Key.F10,
+            SDL.Keycode.F11 => Key.F11,
+            SDL.Keycode.F12 => Key.F12,
+            SDL.Keycode.F13 => Key.F13,
+            SDL.Keycode.F14 => Key.F14,
+            SDL.Keycode.F15 => Key.F15,
+            SDL.Keycode.F16 => Key.F16,
+            SDL.Keycode.F17 => Key.F17,
+            SDL.Keycode.F18 => Key.F18,
+            SDL.Keycode.F19 => Key.F19,
+            SDL.Keycode.F20 => Key.F20,
+            SDL.Keycode.F21 => Key.F21,
+            SDL.Keycode.F22 => Key.F22,
+            SDL.Keycode.F23 => Key.F23,
+            SDL.Keycode.F24 => Key.F24,
+            SDL.Keycode.Kp0 => Key.Keypad0,
+            SDL.Keycode.Kp1 => Key.Keypad1,
+            SDL.Keycode.Kp2 => Key.Keypad2,
+            SDL.Keycode.Kp3 => Key.Keypad3,
+            SDL.Keycode.Kp4 => Key.Keypad4,
+            SDL.Keycode.Kp5 => Key.Keypad5,
+            SDL.Keycode.Kp6 => Key.Keypad6,
+            SDL.Keycode.Kp7 => Key.Keypad7,
+            SDL.Keycode.Kp8 => Key.Keypad8,
+            SDL.Keycode.Kp9 => Key.Keypad9,
+            SDL.Keycode.KpPlus => Key.KeypadAdd,
+            SDL.Keycode.KpMinus => Key.KeypadSubtract,
+            SDL.Keycode.KpMultiply => Key.KeypadMultiply,
+            SDL.Keycode.KpDivide => Key.KeypadDivide,
+            SDL.Keycode.KpPeriod => Key.KeypadDecimal,
+            SDL.Keycode.KpEnter => Key.KeypadEnter,
+            SDL.Keycode.KpEquals => Key.KeypadEquals,
+            SDL.Keycode.KpComma => Key.KeypadComma,
+            SDL.Keycode.LeftBracket => Key.LeftBracket,
+            SDL.Keycode.RightBracket => Key.RightBracket,
+            SDL.Keycode.Backslash => Key.Backslash,
+            SDL.Keycode.Semicolon => Key.Semicolon,
+            SDL.Keycode.Apostrophe => Key.Apostrophe,
+            SDL.Keycode.Comma => Key.Comma,
+            SDL.Keycode.Period => Key.Period,
+            SDL.Keycode.Slash => Key.Slash,
+            SDL.Keycode.Minus => Key.Minus,
+            SDL.Keycode.Equals => Key.Equals,
+            SDL.Keycode.Grave => Key.Grave,
             _ => null,
         };
     }

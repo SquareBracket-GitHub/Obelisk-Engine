@@ -7,7 +7,7 @@ namespace Obelisk.Platform.Sdl3;
 /// <summary>
 /// Provides the SDL3 window and event-pump implementation used by the runtime.
 /// </summary>
-public sealed class Sdl3ApplicationPlatform : IApplicationPlatform, IRenderDevice, IFrameControl
+public sealed class Sdl3ApplicationPlatform : IApplicationPlatform, IRenderDevice, IFrameControl, ITextInput
 {
     private readonly AppOptions _options;
     private readonly ISdl3Api _api;
@@ -18,6 +18,7 @@ public sealed class Sdl3ApplicationPlatform : IApplicationPlatform, IRenderDevic
     private bool _windowClaimedByGpu;
     private bool _shaderCompilerInitialized;
     private bool _initialized;
+    private bool _textInputActive;
     private bool _minimized;
     private int? _owningThreadId;
     private SdlAudioDevice? _audio;
@@ -173,6 +174,36 @@ public sealed class Sdl3ApplicationPlatform : IApplicationPlatform, IRenderDevic
         }
     }
 
+    /// <inheritdoc />
+    void ITextInput.Start()
+    {
+        EnsureInitializedOnOwningThread();
+        if (_textInputActive) return;
+        if (!_api.StartTextInput(_window)) throw CreateException("SDL3 text input start");
+        _textInputActive = true;
+    }
+
+    /// <inheritdoc />
+    void ITextInput.Stop()
+    {
+        EnsureInitializedOnOwningThread();
+        if (!_textInputActive) return;
+        if (!_api.StopTextInput(_window)) throw CreateException("SDL3 text input stop");
+        _textInputActive = false;
+        _inputState.ClearComposition();
+    }
+
+    /// <inheritdoc />
+    void ITextInput.SetArea(int x, int y, int width, int height, int cursorOffset)
+    {
+        EnsureInitializedOnOwningThread();
+        ArgumentOutOfRangeException.ThrowIfNegative(width);
+        ArgumentOutOfRangeException.ThrowIfNegative(height);
+        ArgumentOutOfRangeException.ThrowIfNegative(cursorOffset);
+        if (!_api.SetTextInputArea(_window, x, y, width, height, cursorOffset))
+            throw CreateException("SDL3 text input area");
+    }
+
     /// <summary>Captures input and resize state; returns false for quit or Escape, including focus-loss key releases.</summary>
     public bool PumpEvents()
     {
@@ -184,6 +215,12 @@ public sealed class Sdl3ApplicationPlatform : IApplicationPlatform, IRenderDevic
 
         while (_api.TryPollEvent(out var platformEvent))
         {
+            if (platformEvent.Type is Sdl3EventType.TextInput or Sdl3EventType.TextEditing or Sdl3EventType.FocusLost)
+            {
+                if (platformEvent.WindowId != 0 && platformEvent.WindowId != _api.GetWindowId(_window)) continue;
+                if (platformEvent.Type is Sdl3EventType.FocusLost) _inputState.ClearComposition();
+                if (!_textInputActive) continue;
+            }
             _inputState.Apply(platformEvent);
 
             if (platformEvent.Type == Sdl3EventType.WindowMinimized) _minimized = true;
@@ -196,7 +233,7 @@ public sealed class Sdl3ApplicationPlatform : IApplicationPlatform, IRenderDevic
             }
 
             if (platformEvent.Type is Sdl3EventType.QuitRequested ||
-                (platformEvent.Type is Sdl3EventType.KeyDown && platformEvent.Key is Key.Escape))
+                (platformEvent.Type is Sdl3EventType.KeyDown && platformEvent.Key is Key.Escape && !_textInputActive))
             {
                 shouldRunFrame = false;
             }
@@ -266,6 +303,13 @@ public sealed class Sdl3ApplicationPlatform : IApplicationPlatform, IRenderDevic
 
             if (_window != 0)
             {
+                if (_textInputActive)
+                {
+                    _api.StopTextInput(_window);
+                    _textInputActive = false;
+                }
+                _inputState.ClearComposition();
+                Input = InputSnapshot.Empty;
                 _api.DestroyWindow(_window);
                 _window = 0;
             }

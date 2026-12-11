@@ -54,7 +54,7 @@ public sealed class ApplicationHost
             _platform.Initialize();
             platformInitialized = true;
 
-            game.Initialize(new InitializeContext(_platform.Textures, _platform.Audio));
+            game.Initialize(new InitializeContext(_platform.Textures, _platform.Audio) { TextInput = _platform as ITextInput });
             gameInitialized = true;
 
             var previousTime = _clock.Elapsed;

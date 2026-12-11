@@ -70,8 +70,8 @@ public sealed partial class Sdl3ApplicationPlatformTests
             {
                 Name = "future",
                 Version = "1.0.0",
-                EngineMinimum = "0.5.0",
-                EngineMaximumExclusive = "0.6.0",
+                EngineMinimum = "1.1.0",
+                EngineMaximumExclusive = "1.2.0",
                 Assembly = "missing.dll",
                 EntryPoint = "Missing.Entry",
             };

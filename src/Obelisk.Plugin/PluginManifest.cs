@@ -22,8 +22,8 @@ public sealed record PluginManifest
 {
     /// <summary>Names the manifest file required at the root of a Plugin package.</summary>
     public const string FileName = "obelisk.plugin.json";
-    /// <summary>Gets the engine version used for manifest compatibility checks, currently 0.4.0.</summary>
-    public static System.Version CurrentEngineVersion { get; } = new(0, 4, 0);
+    /// <summary>Gets the engine version used for manifest compatibility checks, currently 1.0.0.</summary>
+    public static System.Version CurrentEngineVersion { get; } = new(1, 0, 0);
     /// <summary>Gets manifest schema 1; unknown schema versions are rejected.</summary>
     [JsonRequired] public int SchemaVersion { get; init; } = 1;
     /// <summary>Gets the unique lowercase ASCII Plugin name, 1–64 characters, starting with a letter.</summary>
@@ -77,7 +77,12 @@ public sealed record PluginManifest
         if (SchemaVersion != 1) throw new InvalidDataException($"Unsupported manifest schema {SchemaVersion}; expected 1.");
         if (Name is null || !Regex.IsMatch(Name, "^[a-z][a-z0-9-]{0,63}$", RegexOptions.CultureInvariant))
             throw new InvalidDataException("Plugin name must be 1–64 lowercase ASCII letters, digits or hyphens, starting with a letter.");
-        _ = ParseVersion(Version);
+        var versionParts = Version?.Split('-', 2);
+        _ = ParseVersion(versionParts?[0]!);
+        if (versionParts is { Length: 2 } &&
+            (!Regex.IsMatch(versionParts[1], @"^[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*$", RegexOptions.CultureInvariant) ||
+             versionParts[1].Split('.').Any(part => part.Length > 1 && part[0] == '0' && part.All(char.IsAsciiDigit))))
+            throw new InvalidDataException($"Invalid plugin prerelease version '{Version}'.");
         var minimum = ParseVersion(EngineMinimum);
         var maximum = ParseVersion(EngineMaximumExclusive);
         if (minimum >= maximum) throw new InvalidDataException("Engine minimum must be less than its exclusive maximum.");

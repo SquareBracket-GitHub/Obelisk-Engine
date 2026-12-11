@@ -10,6 +10,8 @@ internal sealed class InputStateTracker
     private readonly HashSet<MouseButton> _mouseButtonsDown = [];
     private readonly HashSet<MouseButton> _mouseButtonsPressed = [];
     private readonly HashSet<MouseButton> _mouseButtonsReleased = [];
+    private readonly List<string> _committedText = [];
+    private TextComposition? _composition;
     private float _mouseX;
     private float _mouseY;
     private float _wheelX;
@@ -17,6 +19,7 @@ internal sealed class InputStateTracker
 
     public void BeginFrame()
     {
+        _committedText.Clear();
         _wheelX = _wheelY = 0;
         _keysPressed.Clear();
         _keysReleased.Clear();
@@ -28,6 +31,15 @@ internal sealed class InputStateTracker
     {
         switch (platformEvent.Type)
         {
+            case Sdl3EventType.TextInput:
+                if (platformEvent.Text is { Length: > 0 } text) _committedText.Add(text);
+                _composition = null;
+                break;
+            case Sdl3EventType.TextEditing:
+                _composition = platformEvent.Text is { Length: > 0 } editing
+                    ? new TextComposition(editing, platformEvent.CompositionStart, platformEvent.CompositionLength)
+                    : null;
+                break;
             case Sdl3EventType.MouseWheel:
                 if (!float.IsFinite(platformEvent.WheelX) || !float.IsFinite(platformEvent.WheelY))
                     throw new InvalidDataException("Mouse wheel deltas must be finite.");
@@ -54,10 +66,13 @@ internal sealed class InputStateTracker
         }
     }
 
+    public void ClearComposition() => _composition = null;
+
     public InputSnapshot Capture() => new(
         new KeyboardSnapshot(_keysDown, _keysPressed, _keysReleased),
         new MouseSnapshot(_mouseX, _mouseY, _mouseButtonsDown,
-            _mouseButtonsPressed, _mouseButtonsReleased, _wheelX, _wheelY));
+            _mouseButtonsPressed, _mouseButtonsReleased, _wheelX, _wheelY),
+        _committedText, _composition);
 
     private void SetMousePosition(Sdl3PlatformEvent platformEvent)
     {

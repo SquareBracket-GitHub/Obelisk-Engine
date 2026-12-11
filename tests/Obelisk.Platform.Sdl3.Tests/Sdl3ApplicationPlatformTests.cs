@@ -8,6 +8,71 @@ namespace Obelisk.Platform.Sdl3.Tests;
 public sealed partial class Sdl3ApplicationPlatformTests
 {
     [Fact]
+    public void TextInputSeparatesKoreanCompositionFromOrderedCommitsAndHonorsSession()
+    {
+        var api = new FakeSdl3Api();
+        var platform = new Sdl3ApplicationPlatform(new AppOptions(), api);
+        platform.Initialize();
+        try
+        {
+            var input = (ITextInput)platform;
+            api.Events.Enqueue(new(Sdl3EventType.TextInput, Text: "무시"));
+            Assert.True(platform.PumpEvents());
+            Assert.Empty(platform.Input.CommittedText);
+
+            input.Start();
+            input.Start();
+            Assert.Equal(1, api.TextStarts);
+            api.Events.Enqueue(new(Sdl3EventType.TextEditing, Text: "한ㄱ", CompositionStart: 1, CompositionLength: 1));
+            api.Events.Enqueue(new(Sdl3EventType.KeyDown, Key.Escape));
+            Assert.True(platform.PumpEvents());
+            var editing = platform.Input.Composition;
+            Assert.NotNull(editing);
+            Assert.Equal(("한ㄱ", 1, 1), (editing.Text, editing.Start, editing.Length));
+            Assert.Empty(platform.Input.CommittedText);
+            Assert.True(platform.PumpEvents());
+            Assert.Same(editing, platform.Input.Composition);
+
+            api.Events.Enqueue(new(Sdl3EventType.TextInput, Text: "한글"));
+            api.Events.Enqueue(new(Sdl3EventType.TextInput, Text: "🙂"));
+            Assert.True(platform.PumpEvents());
+            var committed = platform.Input;
+            Assert.Equal(new[] { "한글", "🙂" }, committed.CommittedText);
+            Assert.Null(committed.Composition);
+
+            api.Events.Enqueue(new(Sdl3EventType.TextEditing, Text: "ㄱ"));
+            api.Events.Enqueue(new(Sdl3EventType.FocusLost));
+            Assert.True(platform.PumpEvents());
+            Assert.Null(platform.Input.Composition);
+            Assert.Empty(platform.Input.CommittedText);
+            Assert.Equal(2, committed.CommittedText.Count);
+
+            input.Stop();
+            input.Stop();
+            Assert.Equal(1, api.TextStops);
+            api.Events.Enqueue(new(Sdl3EventType.KeyDown, Key.Escape));
+            Assert.False(platform.PumpEvents());
+        }
+        finally { platform.Shutdown(); }
+    }
+
+    [Theory]
+    [InlineData(SDL.Keycode.F1, Key.F1)]
+    [InlineData(SDL.Keycode.F24, Key.F24)]
+    [InlineData(SDL.Keycode.Alpha0, Key.Alpha0)]
+    [InlineData(SDL.Keycode.Kp0, Key.Keypad0)]
+    [InlineData(SDL.Keycode.Return, Key.Enter)]
+    [InlineData(SDL.Keycode.KpEnter, Key.KeypadEnter)]
+    [InlineData(SDL.Keycode.KpPeriod, Key.KeypadDecimal)]
+    [InlineData(SDL.Keycode.LeftBracket, Key.LeftBracket)]
+    [InlineData(SDL.Keycode.RightBracket, Key.RightBracket)]
+    [InlineData(SDL.Keycode.Apostrophe, Key.Apostrophe)]
+    public void MapsFunctionKeypadAndPunctuationKeys(SDL.Keycode keycode, Key expected)
+    {
+        Assert.Equal(expected, Sdl3NativeApi.MapKey(keycode));
+    }
+
+    [Fact]
     public void NativeBuffers_ReuseGrowAndUploadLatestBytes()
     {
         if (!OperatingSystem.IsWindows()) return;
@@ -539,6 +604,11 @@ public sealed partial class Sdl3ApplicationPlatformTests
         public bool RenderGpuFrameResult { get; init; } = true;
 
         public string Error { get; init; } = string.Empty;
+
+        public int TextStarts { get; private set; }
+        public int TextStops { get; private set; }
+        public bool StartTextInput(nint window) { TextStarts++; return true; }
+        public bool StopTextInput(nint window) { TextStops++; return true; }
 
         public Queue<Sdl3PlatformEvent> Events { get; } = [];
 

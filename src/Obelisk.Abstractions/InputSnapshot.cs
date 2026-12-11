@@ -10,17 +10,28 @@ public sealed class InputSnapshot
 
     /// <summary>Borrows nonnull immutable keyboard and mouse snapshots.</summary>
     public InputSnapshot(KeyboardSnapshot keyboard, MouseSnapshot mouse)
+        : this(keyboard, mouse, [], null) { }
+
+    /// <summary>Copies the committed text events and stores the current composition.</summary>
+    public InputSnapshot(KeyboardSnapshot keyboard, MouseSnapshot mouse,
+        IEnumerable<string> committedText, TextComposition? composition)
     {
         ArgumentNullException.ThrowIfNull(keyboard);
         ArgumentNullException.ThrowIfNull(mouse);
         Keyboard = keyboard;
         Mouse = mouse;
+        CommittedText = Array.AsReadOnly(committedText.ToArray());
+        Composition = composition;
     }
 
     /// <summary>Gets this frame's keyboard snapshot.</summary>
     public KeyboardSnapshot Keyboard { get; }
     /// <summary>Gets this frame's mouse snapshot.</summary>
     public MouseSnapshot Mouse { get; }
+    /// <summary>Gets committed Unicode text events in arrival order for this frame.</summary>
+    public IReadOnlyList<string> CommittedText { get; }
+    /// <summary>Gets the current uncommitted IME composition, if any.</summary>
+    public TextComposition? Composition { get; }
 }
 
 /// <summary>Stores independent copies of held, newly pressed and newly released keys for one frame.</summary>
@@ -88,7 +99,7 @@ public sealed class MouseSnapshot
     public bool WasReleased(MouseButton button) => _released.Contains(button);
 }
 
-/// <summary>Identifies the keyboard keys mapped by the v0.1 backend, without native key codes.</summary>
+/// <summary>Identifies the keyboard keys mapped by the engine, without native key codes.</summary>
 public enum Key
 {
     /// <summary>The A key.</summary>
@@ -193,6 +204,112 @@ public enum Key
     LeftAlt,
     /// <summary>The RightAlt key.</summary>
     RightAlt,
+    /// <summary>The F1 function key.</summary>
+    F1,
+    /// <summary>The F2 function key.</summary>
+    F2,
+    /// <summary>The F3 function key.</summary>
+    F3,
+    /// <summary>The F4 function key.</summary>
+    F4,
+    /// <summary>The F5 function key.</summary>
+    F5,
+    /// <summary>The F6 function key.</summary>
+    F6,
+    /// <summary>The F7 function key.</summary>
+    F7,
+    /// <summary>The F8 function key.</summary>
+    F8,
+    /// <summary>The F9 function key.</summary>
+    F9,
+    /// <summary>The F10 function key.</summary>
+    F10,
+    /// <summary>The F11 function key.</summary>
+    F11,
+    /// <summary>The F12 function key.</summary>
+    F12,
+    /// <summary>The F13 function key.</summary>
+    F13,
+    /// <summary>The F14 function key.</summary>
+    F14,
+    /// <summary>The F15 function key.</summary>
+    F15,
+    /// <summary>The F16 function key.</summary>
+    F16,
+    /// <summary>The F17 function key.</summary>
+    F17,
+    /// <summary>The F18 function key.</summary>
+    F18,
+    /// <summary>The F19 function key.</summary>
+    F19,
+    /// <summary>The F20 function key.</summary>
+    F20,
+    /// <summary>The F21 function key.</summary>
+    F21,
+    /// <summary>The F22 function key.</summary>
+    F22,
+    /// <summary>The F23 function key.</summary>
+    F23,
+    /// <summary>The F24 function key.</summary>
+    F24,
+    /// <summary>The numeric keypad 0 key.</summary>
+    Keypad0,
+    /// <summary>The numeric keypad 1 key.</summary>
+    Keypad1,
+    /// <summary>The numeric keypad 2 key.</summary>
+    Keypad2,
+    /// <summary>The numeric keypad 3 key.</summary>
+    Keypad3,
+    /// <summary>The numeric keypad 4 key.</summary>
+    Keypad4,
+    /// <summary>The numeric keypad 5 key.</summary>
+    Keypad5,
+    /// <summary>The numeric keypad 6 key.</summary>
+    Keypad6,
+    /// <summary>The numeric keypad 7 key.</summary>
+    Keypad7,
+    /// <summary>The numeric keypad 8 key.</summary>
+    Keypad8,
+    /// <summary>The numeric keypad 9 key.</summary>
+    Keypad9,
+    /// <summary>The numeric keypad add key.</summary>
+    KeypadAdd,
+    /// <summary>The numeric keypad subtract key.</summary>
+    KeypadSubtract,
+    /// <summary>The numeric keypad multiply key.</summary>
+    KeypadMultiply,
+    /// <summary>The numeric keypad divide key.</summary>
+    KeypadDivide,
+    /// <summary>The numeric keypad decimal key.</summary>
+    KeypadDecimal,
+    /// <summary>The numeric keypad enter key.</summary>
+    KeypadEnter,
+    /// <summary>The numeric keypad equals key.</summary>
+    KeypadEquals,
+    /// <summary>The numeric keypad comma key.</summary>
+    KeypadComma,
+    /// <summary>The leftbracket punctuation key.</summary>
+    LeftBracket,
+    /// <summary>The rightbracket punctuation key.</summary>
+    RightBracket,
+    /// <summary>The backslash punctuation key.</summary>
+    Backslash,
+    /// <summary>The semicolon punctuation key.</summary>
+    Semicolon,
+    /// <summary>The apostrophe punctuation key.</summary>
+    Apostrophe,
+    /// <summary>The comma punctuation key.</summary>
+    Comma,
+    /// <summary>The period punctuation key.</summary>
+    Period,
+    /// <summary>The slash punctuation key.</summary>
+    Slash,
+    /// <summary>The minus punctuation key.</summary>
+    Minus,
+    /// <summary>The equals punctuation key.</summary>
+    Equals,
+    /// <summary>The grave punctuation key.</summary>
+    Grave,
 }
 
 /// <summary>Identifies mapped mouse buttons without exposing platform values.</summary>

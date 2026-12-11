@@ -1,5 +1,38 @@
 # Obelisk Engine
 
+## v1.0.0-alpha
+
+The 1.0 release targets Windows x64, Ubuntu 26.04 x64, and Apple Silicon macOS.
+Platform certification is tracked separately from this alpha.
+
+Text entry uses the operating-system IME. Call `InitializeContext.TextInput.Start()`
+when an editable field gains focus, and `Stop()` when editing ends. Read
+`UpdateContext.Input.Composition` for pending text and append only
+`UpdateContext.Input.CommittedText` to the field value. Use `SetArea` with logical
+window coordinates to place the IME candidate popup. Escape does not auto-quit
+while text entry is active.
+
+Run the interactive sample with a Korean-capable font and switch to the OS Korean IME:
+
+```sh
+dotnet run --project samples/ImeTextEntry -- /path/to/korean-font.ttc
+```
+
+Type a Korean name. Brackets mark preedit text until the IME commits it.
+
+## v0.5.0 release candidate
+
+Vanilla 0.5.0 bundles Images 0.1.4, Text 0.2.2 and Effects 0.1.3. These
+plugin builds target engine `>=0.5.0, <0.6.0`.
+
+### Keyboard bindings
+
+The keyboard snapshot accepts F1–F24, numeric keypad digits and operators,
+and punctuation keys such as `Key.LeftBracket` and `Key.RightBracket`.
+Keypad digits and Enter are separate from the number row and main Enter.
+These are game bindings. Composed text entry, including Korean IME input,
+requires a separate text input API.
+
 ## v0.4.0 release candidate
 
 Engine, Vanilla and CLI are version 0.4.0. Vanilla bundles Images 0.1.3,

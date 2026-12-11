@@ -29,8 +29,8 @@ public static class ObeliskApp
             {
                 Name = "images",
                 Version = BundledVersion(typeof(ImagePlugin)),
-                EngineMinimum = "0.4.0",
-                EngineMaximumExclusive = "0.5.0",
+                EngineMinimum = "1.0.0",
+                EngineMaximumExclusive = "1.1.0",
                 Assembly = "Obelisk.Plugins.Images.dll",
                 EntryPoint = typeof(ImagePlugin).FullName!,
             }, new ImagePlugin(), AppContext.BaseDirectory);
@@ -54,8 +54,8 @@ public static class ObeliskApp
             {
                 Name = name,
                 Version = BundledVersion(type),
-                EngineMinimum = "0.4.0",
-                EngineMaximumExclusive = "0.5.0",
+                EngineMinimum = "1.0.0",
+                EngineMaximumExclusive = "1.1.0",
                 Assembly = type.Assembly.GetName().Name + ".dll",
                 EntryPoint = type.FullName!
             }, plugin, AppContext.BaseDirectory);
