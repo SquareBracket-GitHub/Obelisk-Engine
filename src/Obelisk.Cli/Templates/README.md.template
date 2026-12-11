@@ -96,4 +96,4 @@ obelisk debug --session mygame quit
 Coordinates are output pixels from the top-left. Click/press advances two frames,
 even while paused. `step` requires pause. PNG captures the last engine frame and
 refuses to overwrite a file. The local endpoint is restricted to the same OS user;
-normal execution does not enable it. Use matching 1.0.0-alpha CLI and engine packages.
+normal execution does not enable it. Use matching 1.0.0-alpha.1 CLI and engine packages.
