@@ -82,18 +82,26 @@ internal sealed class ShowcaseGame(string? file, Uri? url) : IGame, IDisposable
 
     public void Render(RenderContext context)
     {
+        var output = context.OutputSize;
+        var scale = MathF.Min(output.Width / 960f, output.Height / 540f);
+        if (scale <= 0) return;
+        var offset = new Vector2((output.Width - 960 * scale) / 2, (output.Height - 540 * scale) / 2);
+        Vector2 Point(float x, float y) => offset + new Vector2(x, y) * scale;
+        RectangleF Rect(float x, float y, float width, float height)
+            => new(offset.X + x * scale, offset.Y + y * scale, width * scale, height * scale);
+
         var canvas = context.Canvas;
-        canvas.FillRectangle(new(25, 25, 910, 490), new(0.08f, 0.12f, 0.18f));
-        canvas.DrawSprite(_texture!, new(60, 70, 160, 160));
-        canvas.DrawSprite(_texture!, new(280, 70, 160, 160), rotation: _angle, origin: new Vector2(80, 80));
-        canvas.DrawSprite(_texture!, new(510, 70, 160, 160), tint: new ColorRgba(0.5f, 1, 1, 0.6f));
-        canvas.DrawText(_font!, "Hello, Obelisk!", new(60, 235), ColorRgba.White);
-        canvas.DrawText(_font!, "안녕하세요 오벨리스크 엔진", new(60, 280), new(1, 0.85f, 0.35f));
-        canvas.FillRectangle(new(70, 320, 140, 100), ColorRgba.Orange);
-        canvas.FillRectangle(new(140, 360, 140, 100), new(0.1f, 0.7f, 1, 0.5f));
-        canvas.DrawLine(new(320, 350), new(470, 445), 12, new(0.3f, 1, 0.6f));
-        canvas.FillCircle(new(610, 390), 65, new(0.8f, 0.3f, 1));
-        canvas.FillCircle(new(655, 405), 45, new(1, 0.7f, 0.2f, 0.6f));
+        canvas.FillRectangle(Rect(25, 25, 910, 490), new(0.08f, 0.12f, 0.18f));
+        canvas.DrawSprite(_texture!, Rect(60, 70, 160, 160));
+        canvas.DrawSprite(_texture!, Rect(280, 70, 160, 160), rotation: _angle, origin: new Vector2(80, 80) * scale);
+        canvas.DrawSprite(_texture!, Rect(510, 70, 160, 160), tint: new ColorRgba(0.5f, 1, 1, 0.6f));
+        canvas.DrawText(_font!, "Hello, Obelisk!", Point(60, 235), ColorRgba.White, scale);
+        canvas.DrawText(_font!, "안녕하세요 오벨리스크 엔진", Point(60, 280), new(1, 0.85f, 0.35f), scale);
+        canvas.FillRectangle(Rect(70, 320, 140, 100), ColorRgba.Orange);
+        canvas.FillRectangle(Rect(140, 360, 140, 100), new(0.1f, 0.7f, 1, 0.5f));
+        canvas.DrawLine(Point(320, 350), Point(470, 445), 12 * scale, new(0.3f, 1, 0.6f));
+        canvas.FillCircle(Point(610, 390), 65 * scale, new(0.8f, 0.3f, 1));
+        canvas.FillCircle(Point(655, 405), 45 * scale, new(1, 0.7f, 0.2f, 0.6f));
     }
 
     public void Shutdown(ShutdownContext context) => Dispose();
