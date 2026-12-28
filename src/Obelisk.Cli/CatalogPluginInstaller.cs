@@ -27,7 +27,7 @@ internal static class CatalogPluginInstaller
         try
         {
             using var catalog = await client.GetAsync(
-                $"https://obeliskengine.duckdns.org/v1/catalog/releases/{id}/{Uri.EscapeDataString(version)}",
+                $"https://obelisk.taegyun.com/api/plugins/releases/{id}/{Uri.EscapeDataString(version)}",
                 HttpCompletionOption.ResponseHeadersRead, timeout.Token).ConfigureAwait(false);
             catalog.EnsureSuccessStatusCode();
             using var metadata = new MemoryStream();

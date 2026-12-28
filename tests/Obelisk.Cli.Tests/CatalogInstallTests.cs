@@ -18,7 +18,7 @@ public sealed class CatalogInstallTests
             requests++;
             if (requests == 2)
                 return new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent([1, 2]) };
-            Assert.EndsWith("/v1/catalog/releases/example/1.2.0", request.RequestUri!.AbsolutePath);
+            Assert.EndsWith("/api/plugins/releases/example/1.2.0", request.RequestUri!.AbsolutePath);
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = new StringContent(JsonSerializer.Serialize(new
