@@ -15,6 +15,7 @@ available for Windows x64 and macOS (Apple Silicon execution tested, Intel unver
 | `obelisk dev [-- <game arguments>]` | Watches files and stops/rebuilds/restarts the owned game tree. |
 | `obelisk build` | Publishes Release self-contained Windows x64 output to `artifacts/build/win-x64`. |
 | `obelisk add <local-directory>` | Copies a validated trusted local Plugin package into the configured Plugin root. |
+| `obelisk add <local.zip> --sha256 <approved-digest>` | Checks the locally downloaded ZIP against a trusted SHA-256 and installs its root package. |
 | `obelisk remove <manifest-name>` | Removes an installed package for the next game startup. |
 | `obelisk list` | Lists installed Plugin versions and declared engine ranges; read-only. |
 | `obelisk info` | Prints CLI/template, runtime and platform versions without requiring a project. |
@@ -129,3 +130,5 @@ Starting with CLI `0.1.1`, both redirected streams use UTF-8. SDK children recei
 their UTF-8 output explicitly, including on CP949/CP437 consoles. Scripts capturing
 CLI output must decode UTF-8. A game that explicitly chooses another output encoding
 must switch to UTF-8 for this path. Terminal fonts must provide the displayed glyphs.
+
+For a community ZIP, check the exact release status in the approved catalog and use the digest recorded there. The archive must have the manifest at its root and fit within the 256 MiB compressed and expanded limits. This command does not query the catalog or run plugin code.
