@@ -29,7 +29,7 @@ public static class CliApplication
           run/dev --debug-control [--session name] [-- args] Enable local debug control.
           add <path>    Install a local Plugin package directory (game must be stopped).
           add <zip> --sha256 <digest>  Verify and install a local Plugin archive.
-          add community-<id>@<version>  Install an approved catalog ZIP.
+          add <id>@<version>  Install an approved catalog ZIP.
           remove <name> Remove an installed Plugin (game must be stopped).
           list          List installed local Plugins and versions.
           info          Show CLI, template and runtime versions.

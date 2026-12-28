@@ -6,7 +6,7 @@ namespace Obelisk.Cli;
 internal static class CatalogPluginInstaller
 {
     internal static bool IsReference(string value) =>
-        Regex.IsMatch(value, @"\Acommunity-[a-z0-9]+(?:[.-][a-z0-9]+)*@[0-9]+\.[0-9]+\.[0-9]+(?:-[a-zA-Z0-9.-]+)?(?:\+[a-zA-Z0-9.-]+)?\z",
+        Regex.IsMatch(value, @"\A[a-z0-9]+(?:[.-][a-z0-9]+)*@[0-9]+\.[0-9]+\.[0-9]+(?:-[a-zA-Z0-9.-]+)?(?:\+[a-zA-Z0-9.-]+)?\z",
             RegexOptions.CultureInvariant);
 
     internal static async Task<int> InstallAsync(CliContext context, string reference, CancellationToken cancellation)
@@ -17,7 +17,7 @@ internal static class CatalogPluginInstaller
 
     internal static async Task<int> InstallAsync(CliContext context, string reference, HttpClient client, CancellationToken cancellation)
     {
-        var parts = reference["community-".Length..].Split('@');
+        var parts = reference.Split('@');
         var id = parts[0];
         var version = parts[1];
         if (id.Length > 100 || version.Length > 100) throw new ArgumentException("Plugin reference is too long.");

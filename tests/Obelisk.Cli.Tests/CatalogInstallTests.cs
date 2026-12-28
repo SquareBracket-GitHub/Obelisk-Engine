@@ -32,7 +32,7 @@ public sealed class CatalogInstallTests
         }));
         var context = new CliContext(Path.GetTempPath(), TextWriter.Null, TextWriter.Null);
         await Assert.ThrowsAsync<InvalidDataException>(() =>
-            CatalogPluginInstaller.InstallAsync(context, "community-example@1.2.0", http, default));
+            CatalogPluginInstaller.InstallAsync(context, "example@1.2.0", http, default));
         Assert.Equal(downloads ? 2 : 1, requests);
     }
 
@@ -67,7 +67,7 @@ public sealed class CatalogInstallTests
             Assert.Equal(0, CliApplication.Run(["new", "Game"], context));
             var game = Path.Combine(root.FullName, "Game");
             Assert.Equal(0, await CatalogPluginInstaller.InstallAsync(context with { WorkingDirectory = game },
-                "community-example@1.2.0", http, default));
+                "example@1.2.0", http, default));
             Assert.True(File.Exists(Path.Combine(game, "plugins", "example", "Example.dll")));
         }
         finally { root.Delete(recursive: true); }
