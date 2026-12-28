@@ -50,8 +50,10 @@ public sealed partial class Sdl3ApplicationPlatformTests
             input.Stop();
             input.Stop();
             Assert.Equal(1, api.TextStops);
+            api.Events.Enqueue(new(Sdl3EventType.KeyUp, Key.Escape));
             api.Events.Enqueue(new(Sdl3EventType.KeyDown, Key.Escape));
-            Assert.False(platform.PumpEvents());
+            Assert.True(platform.PumpEvents());
+            Assert.True(platform.Input.Keyboard.WasPressed(Key.Escape));
         }
         finally { platform.Shutdown(); }
     }
@@ -251,7 +253,8 @@ public sealed partial class Sdl3ApplicationPlatformTests
         };
 
         Assert.True(SDL.PushEvent(ref nativeEvent));
-        Assert.False(platform.Platform.PumpEvents());
+        Assert.True(platform.Platform.PumpEvents());
+        Assert.True(platform.Platform.Input.Keyboard.WasPressed(Key.Escape));
     }
 
     [Fact]
@@ -310,12 +313,6 @@ public sealed partial class Sdl3ApplicationPlatformTests
     public void PumpEvents_StopsForQuitEvent()
     {
         AssertStopsForExitEvent(new Sdl3PlatformEvent(Sdl3EventType.QuitRequested));
-    }
-
-    [Fact]
-    public void PumpEvents_StopsForEscapeKey()
-    {
-        AssertStopsForExitEvent(new Sdl3PlatformEvent(Sdl3EventType.KeyDown, Key.Escape));
     }
 
     private static void AssertStopsForExitEvent(Sdl3PlatformEvent exitEvent)

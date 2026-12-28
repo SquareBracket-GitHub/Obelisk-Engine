@@ -57,7 +57,7 @@ internal sealed class NameEntry(FontFace face) : IGame
             new ColorRgba(0.15f, 0.15f, 0.2f));
         var preview = _composition.Length == 0 ? _name : $"{_name}[{_composition}]";
         _font.Draw(context, preview, new Vector2(32, 77) * scale, 24, dpiScale: scale);
-        _font.Draw(context, "Tab: start editing. Escape: end editing, then close.", new Vector2(24, 136) * scale, 16, dpiScale: scale);
+        _font.Draw(context, "Tab: start editing. Escape: end editing.", new Vector2(24, 136) * scale, 16, dpiScale: scale);
     }
 
     public void Shutdown(ShutdownContext context) => _font?.Dispose();

@@ -9,8 +9,7 @@ Text entry uses the operating-system IME. Call `InitializeContext.TextInput.Star
 when an editable field gains focus, and `Stop()` when editing ends. Read
 `UpdateContext.Input.Composition` for pending text and append only
 `UpdateContext.Input.CommittedText` to the field value. Use `SetArea` with logical
-window coordinates to place the IME candidate popup. Escape does not auto-quit
-while text entry is active.
+window coordinates to place the IME candidate popup. Escape is delivered as keyboard input.
 
 Run the interactive sample with a Korean-capable font and switch to the OS Korean IME:
 
@@ -735,7 +734,7 @@ dotnet run --project samples/Pong -c Release
 ```
 
 The rectangle uses arrow keys; Pong uses Enter to start/restart, W/S for the left
-player and Up/Down for the right player. Escape or the window close button exits.
+player and Up/Down for the right player. Use the window close button to exit.
 An unavailable audio device makes Pong continue silently. Dependency restoration
 requires access to NuGet; the platform supplies its patched SDL DLL and the
 referenced native dependency packages.
@@ -935,8 +934,7 @@ dotnet run --project samples/MovingRectangle/MovingRectangle.csproj
 
 The sample opens a resizable SDL3 GPU window and draws an orange rectangle.
 Move it with the arrow keys. Movement uses frame delta time, and the rectangle
-remains inside the drawable area after a resize. Press Escape or use the window
-close button to exit.
+remains inside the drawable area after a resize. Use the window close button to exit.
 
 ## Texture, Sprite and shapes sample
 
@@ -949,7 +947,7 @@ dotnet run --project samples/CanvasShowcase -- --url "https://your-host.example/
 The scene combines rotating/tinted sprites, translucent rectangles, lines,
 circles, and Latin/Korean text. The text sample uses Windows' Malgun Gothic
 (`malgun.ttf`); that font must be installed. Resize, minimize and restore the
-window; Escape exits. URL imports run
+window. Use the window close button to exit. URL imports run
 asynchronously while the default image remains visible. A failure is reported to
 stderr and keeps the default image.
 
@@ -1019,8 +1017,7 @@ dotnet run --project samples/Pong
 
 Enter starts a local two-player match. The left player uses W/S and the right
 player uses Up/Down. First to five points wins; Enter on the result screen
-restarts with fresh scores. M toggles sound, and Escape or the window close
-button exits. The court and text scale together with the window.
+restarts with fresh scores. M toggles sound. Use the window close button to exit. The court and text scale together with the window.
 The sample requires Windows' Malgun Gothic font, like CanvasShowcase.
 It includes textured paddles, text, three effect sounds and looping WAV music.
 The PCM tones and melody were generated for this sample, with no external audio

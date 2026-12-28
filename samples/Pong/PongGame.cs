@@ -84,7 +84,7 @@ internal sealed class PongGame : IGame, IDisposable
             canvas.FillRectangle(Rect(150, 140, 660, 260), new(0.05f, 0.1f, 0.16f, 0.96f));
             Text(Match.State == MatchState.Title ? "OBELISK PONG" : Match.LeftScore == PongMatch.WinningScore ? "LEFT PLAYER WINS" : "RIGHT PLAYER WINS", 165);
             Text("Left: W / S     Right: Up / Down", 230);
-            Text("First to 5 wins. Escape exits.", 280);
+            Text("First to 5 wins. Close the window to exit.", 280);
             Text(Match.State == MatchState.Title ? "Press Enter to play" : "Press Enter to restart", 335);
         }
     }

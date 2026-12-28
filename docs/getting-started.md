@@ -138,7 +138,7 @@ dotnet run --no-build
 
 Keep nuget.org enabled for third-party dependencies. If a NuGet.Config already
 exists, edit its sources rather than replacing it. The generated Game draws a
-green rectangle; arrow keys move it. Close the window or press Escape to exit.
+green rectangle; arrow keys move it. Close the window to exit.
 
 ## Open an editor and edit the game
 

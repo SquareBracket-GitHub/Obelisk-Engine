@@ -4,7 +4,7 @@
 
 Update, Render, GPU operations, audio playback and cleanup belong to the thread
 running `ObeliskApp.Run` (the main STA thread on Windows). `Run` is synchronous;
-it returns zero on normal window-close/Escape and propagates exceptions after
+it returns zero on normal window close and propagates exceptions after
 cleanup. Do not move texture creation/disposal or playback onto worker threads.
 
 | Resource | Owner and release rule |

@@ -204,7 +204,7 @@ public sealed class Sdl3ApplicationPlatform : IApplicationPlatform, IRenderDevic
             throw CreateException("SDL3 text input area");
     }
 
-    /// <summary>Captures input and resize state; returns false for quit or Escape, including focus-loss key releases.</summary>
+    /// <summary>Captures input and resize state; returns false for quit requests, including focus-loss key releases.</summary>
     public bool PumpEvents()
     {
         EnsureInitializedOnOwningThread();
@@ -232,8 +232,7 @@ public sealed class Sdl3ApplicationPlatform : IApplicationPlatform, IRenderDevic
                 OutputSize = new OutputSize(platformEvent.Width, platformEvent.Height);
             }
 
-            if (platformEvent.Type is Sdl3EventType.QuitRequested ||
-                (platformEvent.Type is Sdl3EventType.KeyDown && platformEvent.Key is Key.Escape && !_textInputActive))
+            if (platformEvent.Type is Sdl3EventType.QuitRequested)
             {
                 shouldRunFrame = false;
             }
