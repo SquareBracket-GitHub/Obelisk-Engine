@@ -16,6 +16,7 @@ available for Windows x64 and macOS (Apple Silicon execution tested, Intel unver
 | `obelisk build` | Publishes Release self-contained Windows x64 output to `artifacts/build/win-x64`. |
 | `obelisk add <local-directory>` | Copies a validated trusted local Plugin package into the configured Plugin root. |
 | `obelisk add <local.zip> --sha256 <approved-digest>` | Checks the locally downloaded ZIP against a trusted SHA-256 and installs its root package. |
+| `obelisk add community-<id>@<version>` | Fetches an approved community ZIP and checks its digest before installing. |
 | `obelisk remove <manifest-name>` | Removes an installed package for the next game startup. |
 | `obelisk list` | Lists installed Plugin versions and declared engine ranges; read-only. |
 | `obelisk info` | Prints CLI/template, runtime and platform versions without requiring a project. |

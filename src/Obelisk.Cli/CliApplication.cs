@@ -29,6 +29,7 @@ public static class CliApplication
           run/dev --debug-control [--session name] [-- args] Enable local debug control.
           add <path>    Install a local Plugin package directory (game must be stopped).
           add <zip> --sha256 <digest>  Verify and install a local Plugin archive.
+          add community-<id>@<version>  Install an approved catalog ZIP.
           remove <name> Remove an installed Plugin (game must be stopped).
           list          List installed local Plugins and versions.
           info          Show CLI, template and runtime versions.
@@ -103,6 +104,8 @@ public static class CliApplication
             if (args is ["list"]) return new PluginCommands().Run(context, "list");
             if (args is ["add", var archive, "--sha256", var digest])
                 return VerifiedPluginArchive.Install(context, archive, digest);
+            if (args is ["add", var reference] && CatalogPluginInstaller.IsReference(reference))
+                return await CatalogPluginInstaller.InstallAsync(context, reference, cancellation).ConfigureAwait(false);
             if (args is ["add" or "remove", var value])
             {
                 if (string.IsNullOrWhiteSpace(value) || (args[0] == "remove" && !PluginCommands.IsValidName(value)))

@@ -15,4 +15,7 @@
     <ProjectReference Include="../Obelisk.Plugin/Obelisk.Plugin.csproj" />
     <EmbeddedResource Include="Templates/*.template" LogicalName="Templates/%(Filename)%(Extension)" WithCulture="false" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Obelisk.Cli.Tests" />
+  </ItemGroup>
 </Project>
