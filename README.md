@@ -1,6 +1,6 @@
 # Obelisk Engine
 
-## v1.0.0-beta
+## v1.0.0
 
 The 1.0 release targets Windows x64, Ubuntu 26.04 x64, and Apple Silicon macOS.
 Platform certification is tracked separately from this alpha.

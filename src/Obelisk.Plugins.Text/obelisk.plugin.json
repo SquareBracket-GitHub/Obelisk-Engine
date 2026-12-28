@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "text",
-  "version": "0.2.3-alpha",
+  "version": "1.0.0",
   "engineMinimum": "1.0.0",
   "engineMaximumExclusive": "1.1.0",
   "assembly": "Obelisk.Plugins.Text.dll",

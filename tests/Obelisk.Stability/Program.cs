@@ -116,7 +116,7 @@ internal static class Program
             plugins.Add(new PluginManifest
             {
                 Name = "images",
-                Version = "0.1.5-alpha",
+                Version = "1.0.0",
                 EngineMinimum = "1.0.0",
                 EngineMaximumExclusive = "1.1.0",
                 Assembly = "Obelisk.Plugins.Images.dll",
