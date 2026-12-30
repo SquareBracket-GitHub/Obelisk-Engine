@@ -15,6 +15,9 @@ def run(*args, cwd):
 
 
 def verify(feed, version, work, sdk):
+    # Consumers must not inherit MSBuild files from a checkout containing TMPDIR.
+    for name in ("Directory.Build.props", "Directory.Build.targets"):
+        (work / name).write_text("<Project />", encoding="utf-8")
     if sdk:
         (work / "global.json").write_text(json.dumps({"sdk": {"version": sdk, "rollForward": "disable"}}))
     run("dotnet", "--version", cwd=work)
