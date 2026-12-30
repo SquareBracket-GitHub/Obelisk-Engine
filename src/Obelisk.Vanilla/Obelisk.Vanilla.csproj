@@ -13,7 +13,7 @@
   </ItemGroup>
 
   <PropertyGroup>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -22,7 +22,7 @@
   <ItemGroup>
     <!-- NuGet contentFiles do not flow through a meta-package's dependencies. -->
     <None Update="buildTransitive/Obelisk.Vanilla.targets" Pack="true" PackagePath="buildTransitive/Obelisk.Vanilla.targets" />
-    <Content Include="../../licenses/**" Exclude="../../licenses/README.md"
+    <Content Include="../../licenses/**" Exclude="../../licenses/README.md;../../licenses/skiasharp/**"
              Link="licenses/%(RecursiveDir)%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
              Pack="true" PackagePath="contentFiles/any/any/licenses/"

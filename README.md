@@ -1,5 +1,9 @@
 # Obelisk Engine
 
+## v1.0.1
+
+SkiaSharp notices are provided by the Text package for both standalone Text and Vanilla consumers.
+
 ## v1.0.0
 
 The 1.0 release targets Windows x64, Ubuntu 26.04 x64, and Apple Silicon macOS.

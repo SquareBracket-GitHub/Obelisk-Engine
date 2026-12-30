@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <AssemblyVersion>0.1.0.0</AssemblyVersion>
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <Description>Official Obelisk dynamic raster text and MSDF atlas rendering plugin.</Description>
@@ -14,7 +14,9 @@
     <None Update="obelisk.plugin.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" Pack="true" PackagePath="/" />
     <Content Include="../../licenses/skiasharp/**" Link="licenses/skiasharp/%(RecursiveDir)%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
-             Pack="true" PackagePath="contentFiles/any/any/licenses/skiasharp/" PackageCopyToOutput="true" PackageFlatten="false" />
+             Pack="false" />
+    <None Include="../../licenses/skiasharp/**" Pack="true" PackagePath="notices/skiasharp/" />
+    <None Update="buildTransitive/Obelisk.Plugins.Text.targets" Pack="true" PackagePath="buildTransitive/Obelisk.Plugins.Text.targets" />
   </ItemGroup>
   <Target Name="PublishPluginManifest" AfterTargets="ComputeFilesToPublish">
     <ItemGroup><ResolvedFileToPublish Include="$(MSBuildProjectDirectory)/obelisk.plugin.json" RelativePath="obelisk.plugin.json" CopyToPublishDirectory="PreserveNewest" /></ItemGroup>
